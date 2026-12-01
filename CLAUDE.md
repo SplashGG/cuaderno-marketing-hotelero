@@ -15,6 +15,7 @@ El usuario pega el enlace de YouTube y la transcripción. Entonces:
 
 ### Reglas del contenido
 - **Las marcas de tiempo (`t: "mm:ss"`) salen de la transcripción, nunca se inventan.** Si la transcripción no trae tiempos, avisa al usuario en vez de adivinar. Apunta cada `t` al momento en que se dice la idea.
+- Cada línea de la transcripción automática dura ~8 s y la idea suele caer a mitad o al final de la línea (o en la siguiente): no uses el inicio de la línea; busca la frase exacta e interpola dentro de la línea, ~1 s antes de que empiece. En tarjetas y quiz, la frase es la que contiene la **respuesta**, no el planteamiento del tema.
 - Las transcripciones son automáticas y tienen errores: corrígelos con criterio (p. ej. «engañados» → «enganchados»). Germán mezcla **palabras en portugués** (funil, tela, cadastrados, mimo…): van al glosario con `categoria: "Portugués en el video"`.
 - «MTI» / «MTIY» / «Mystic» en las transcripciones = **el Misti**, el hostel de Germán en Río de Janeiro (Ipanema). En el video 1 se dejó como «un hostel de Ipanema».
 - Glosario: `definicion` es la definición general (nuestra); `enVideo` es lo que dice el autor. No mezclar. Las cifras y afirmaciones del autor se atribuyen («según Germán»), no se presentan como hechos.
