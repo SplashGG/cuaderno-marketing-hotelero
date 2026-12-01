@@ -627,7 +627,14 @@
       const pendientes = rango(v.tarjetas.length).filter((i) => !sabidas.has(i));
       const m = modo || (st && st.modo) || (sabidas.size && pendientes.length ? "pendientes" : "todas");
       const base = m === "pendientes" ? pendientes : rango(v.tarjetas.length);
-      st = estado.tarjetas[v.id] = { modo: m, cola: st && st.mezclar ? barajar(base) : base, volteada: false, vistas: 0, mezclar: st ? st.mezclar : false };
+      st = estado.tarjetas[v.id] = {
+        modo: m,
+        cola: st && st.mezclar ? barajar(base) : base,
+        volteada: false,
+        vistas: 0,
+        mezclar: st ? st.mezclar : false,
+        historial: [],
+      };
     }
     return st;
   }
@@ -638,6 +645,9 @@
     const pendientes = v.tarjetas.length - sabidas.size;
     const pct = Math.round((sabidas.size / v.tarjetas.length) * 100);
     const actual = st.cola[0];
+    const btnAnterior = st.historial.length
+      ? `<button class="btn btn-texto t-anterior" type="button" data-act="t-anterior">← Anterior <kbd>←</kbd></button>`
+      : "";
 
     let cuerpo;
     if (actual == null) {
@@ -646,6 +656,7 @@
         <p class="t-pregunta">${pendientes ? `Te quedan ${pendientes} tarjetas por dominar.` : "Dominas todas las tarjetas de este video."}</p>
         <p class="muted lectura">${pendientes ? "Haz otra ronda solo con las que te faltan." : "Vuelve en unos días y repásalas para fijarlas en la memoria."}</p>
         <div class="t-acciones">
+          ${btnAnterior}
           ${pendientes ? `<button class="btn btn-primario" type="button" data-act="t-ronda" data-modo="pendientes">Repasar las ${pendientes} pendientes</button>` : ""}
           <button class="btn" type="button" data-act="t-ronda" data-modo="todas">Repasar todas</button>
         </div>
@@ -662,6 +673,7 @@
         }
       </div>
       <div class="t-acciones">
+        ${btnAnterior}
         ${
           st.volteada
             ? `<button class="btn btn-malo" type="button" data-act="t-repasar">Repasar otra vez <kbd>1</kbd></button>
@@ -892,6 +904,7 @@
     },
     "t-sabida": () => marcarTarjeta(true),
     "t-repasar": () => marcarTarjeta(false),
+    "t-anterior": () => tarjetaAnterior(),
     "t-ronda": (el) => {
       estadoTarjetas(estado.video, true, el.dataset.modo);
       refrescar("#btnVoltear");
@@ -935,6 +948,7 @@
     const i = st.cola.shift();
     if (i == null) return;
     const s = prog.sabidas(v);
+    st.historial.push({ i, sabida, antes: s.has(i) });
     if (sabida) s.add(i);
     else {
       s.delete(i);
@@ -943,6 +957,22 @@
     store.set(v.id + ":sabidas", [...s]);
     st.volteada = false;
     refrescar(st.cola.length ? "#btnVoltear" : '[data-act="t-ronda"]');
+  }
+
+  // Deshace la última respuesta: la tarjeta vuelve al frente, ya volteada, y su marca queda como estaba.
+  function tarjetaAnterior() {
+    const v = estado.video;
+    const st = estadoTarjetas(v);
+    const h = st.historial.pop();
+    if (!h) return;
+    if (!h.sabida) st.cola.pop();
+    st.cola.unshift(h.i);
+    const s = prog.sabidas(v);
+    if (h.antes) s.add(h.i);
+    else s.delete(h.i);
+    store.set(v.id + ":sabidas", [...s]);
+    st.volteada = true;
+    refrescar('[data-act="t-sabida"]');
   }
 
   function responderQuiz(oi) {
@@ -1043,6 +1073,7 @@
 
     if (estado.seccion === "tarjetas") {
       const st = estadoTarjetas(v);
+      if (e.key === "ArrowLeft" && st.historial.length) return tarjetaAnterior();
       if (st.cola[0] == null) return;
       if ((e.key === " " || e.key === "Enter") && !st.volteada) {
         e.preventDefault();

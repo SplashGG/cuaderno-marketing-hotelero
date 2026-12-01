@@ -1413,6 +1413,9 @@ main:focus {
   min-width: 170px;
   justify-content: center;
 }
+.t-acciones .t-anterior {
+  min-width: 0;
+}
 .fin-ronda {
   text-align: center;
   display: grid;
@@ -1801,6 +1804,10 @@ main:focus {
   .t-acciones .btn {
     min-width: 0;
     flex: 1;
+  }
+  .t-acciones .t-anterior {
+    flex-basis: 100%;
+    order: 1;
   }
   .shell.con-video main {
     padding-bottom: 300px;
