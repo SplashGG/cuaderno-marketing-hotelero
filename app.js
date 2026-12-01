@@ -115,7 +115,14 @@
   // ---------- Esqueleto ----------
   document.getElementById("app").innerHTML = `
     <header class="top">
-      <a class="marca" href="#inicio"><span class="marca-sello" aria-hidden="true">CH</span>Cuaderno Hotelero</a>
+      <a class="identidad" href="#inicio">
+        <img src="img/logo.svg" alt="Logotipo Hotel Posada del Desierto" width="40" height="40">
+        <span class="textos">
+          <span class="nombre-hotel">Posada</span>
+          <span class="separador"></span>
+          <span class="sitio">Cuaderno Hotelero</span>
+        </span>
+      </a>
       <div class="top-video" id="topVideo"></div>
       <div class="top-acciones">
         <span id="btnVideoCont"></span>
@@ -210,10 +217,10 @@
     }
     cont.innerHTML = PUEDE_INCRUSTAR
       ? `<button class="btn" type="button" data-act="video">${ICONO_PLAY.replace("<svg", '<svg width="12" height="12" fill="currentColor"')} Video</button>`
-      : `<a class="btn" href="${ytUrl(video.youtubeId)}" target="_blank" rel="noopener">${ICONO_PLAY.replace(
+      : `<a class="btn" href="${ytUrl(video.youtubeId)}" target="_blank" rel="noopener" aria-label="Ver en YouTube">${ICONO_PLAY.replace(
           "<svg",
           '<svg width="12" height="12" fill="currentColor"'
-        )} Ver en YouTube</a>`;
+        )}<span class="btn-txt"> Ver en YouTube</span></a>`;
   }
 
   // ---------- Rutas ----------
@@ -241,7 +248,7 @@
       $nav.hidden = true;
       $shell.classList.remove("con-nav");
       $view.innerHTML = vistaInicio();
-      document.title = "Cuaderno Hotelero";
+      document.title = "Posada - Cuaderno Hotelero";
     } else {
       store.set(v.id + ":ultima", r.seccion);
       $nav.hidden = false;
@@ -249,7 +256,7 @@
       renderNav();
       const sec = SECCIONES.find((s) => s.id === r.seccion);
       $view.innerHTML = VISTAS[r.seccion](v) + navSiguiente(v, r.seccion);
-      document.title = `${sec.nombre} · ${v.titulo} · Cuaderno Hotelero`;
+      document.title = `${sec.nombre} · ${v.titulo} · Posada - Cuaderno Hotelero`;
     }
     if (enfocar) {
       window.scrollTo(0, 0);
