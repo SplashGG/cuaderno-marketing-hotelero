@@ -127,6 +127,7 @@
       <div class="top-acciones">
         <span id="btnVideoCont"></span>
         <button class="btn btn-icono" id="btnAyuda" type="button" aria-label="Atajos de teclado" title="Atajos de teclado (?)">?</button>
+        <button class="btn btn-icono" id="btnTema" type="button"></button>
       </div>
     </header>
     <div class="shell" id="shell">
@@ -216,7 +217,10 @@
       return;
     }
     cont.innerHTML = PUEDE_INCRUSTAR
-      ? `<button class="btn" type="button" data-act="video">${ICONO_PLAY.replace("<svg", '<svg width="12" height="12" fill="currentColor"')} Video</button>`
+      ? `<button class="btn" type="button" data-act="video" aria-label="Video">${ICONO_PLAY.replace(
+          "<svg",
+          '<svg width="12" height="12" fill="currentColor"'
+        )}<span class="btn-txt"> Video</span></button>`
       : `<a class="btn" href="${ytUrl(video.youtubeId)}" target="_blank" rel="noopener" aria-label="Ver en YouTube">${ICONO_PLAY.replace(
           "<svg",
           '<svg width="12" height="12" fill="currentColor"'
@@ -978,6 +982,38 @@
   });
 
   document.getElementById("btnAyuda").addEventListener("click", () => ayuda(true));
+
+  // ---------- Tema claro / oscuro ----------
+  // Sin elección guardada se sigue al sistema; el botón fija data-theme y lo guarda.
+  const $tema = document.getElementById("btnTema");
+  const sistemaOscuro = window.matchMedia("(prefers-color-scheme: dark)");
+  const ICONO_LUNA =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const ICONO_SOL =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+
+  const temaActual = () => document.documentElement.dataset.theme || (sistemaOscuro.matches ? "dark" : "light");
+
+  function pintarBotonTema() {
+    const oscuro = temaActual() === "dark";
+    $tema.innerHTML = oscuro ? ICONO_SOL : ICONO_LUNA;
+    const txt = oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+    $tema.setAttribute("aria-label", txt);
+    $tema.title = txt;
+  }
+
+  $tema.addEventListener("click", () => {
+    const nuevo = temaActual() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nuevo;
+    try {
+      localStorage.setItem("cuaderno:tema", nuevo);
+    } catch (e) {
+      /* sin almacenamiento: el tema dura solo esta visita */
+    }
+    pintarBotonTema();
+  });
+  sistemaOscuro.addEventListener("change", pintarBotonTema);
+  pintarBotonTema();
   window.addEventListener("hashchange", () => render(true));
 
   // ---------- Carga de los videos ----------

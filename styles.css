@@ -63,11 +63,56 @@
   --f-serif: Georgia, "Times New Roman", serif;
   --f-mono: "Atkinson Hyperlegible Mono", Consolas, ui-monospace, monospace;
 
+  --portada: #2b2724;          /* fondo de la portada: oscuro en los dos temas */
+
   --top-h: 68px;
   --nav-w: 240px;
   --dock-w: 440px;
   --radius: 12px;
   color-scheme: light;
+}
+
+/* Tema oscuro: la misma paleta de marca en tonos cálidos sobre carbón.
+   Sigue al sistema salvo que el botón de la cabecera fije data-theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --naranja-texto: #f5b44a;
+    --naranja-claro: #3a2a14;
+    --carbon: #f3eee8;
+    --texto: #e4ddd5;
+    --texto-suave: #a89f95;
+    --arena: #1a1715;
+    --borde: #38312b;
+    --blanco: #24201d;
+    --salvia: #6cbf8e;
+    --salvia-claro: #1d3326;
+    --turquesa: #66bfcb;
+    --turquesa-claro: #173238;
+    --terracota: #ec8a72;
+    --terracota-claro: #3d201a;
+    --marker: rgba(239, 154, 17, 0.35);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --naranja-texto: #f5b44a;
+  --naranja-claro: #3a2a14;
+  --carbon: #f3eee8;
+  --texto: #e4ddd5;
+  --texto-suave: #a89f95;
+  --arena: #1a1715;
+  --borde: #38312b;
+  --blanco: #24201d;
+  --salvia: #6cbf8e;
+  --salvia-claro: #1d3326;
+  --turquesa: #66bfcb;
+  --turquesa-claro: #173238;
+  --terracota: #ec8a72;
+  --terracota-claro: #3d201a;
+  --marker: rgba(239, 154, 17, 0.35);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -337,6 +382,10 @@ kbd {
   padding: 0;
   justify-content: center;
 }
+.btn-icono svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* ---------- Estructura ---------- */
 .shell {
@@ -524,7 +573,8 @@ main:focus {
   gap: 12px;
   padding: clamp(28px, 5vw, 44px) clamp(20px, 4vw, 40px);
   border-radius: var(--radius);
-  background: radial-gradient(900px 300px at 85% -20%, rgba(239, 154, 17, 0.35), transparent 60%), var(--carbon);
+  background: radial-gradient(900px 300px at 85% -20%, rgba(239, 154, 17, 0.35), transparent 60%), var(--portada);
+  border: 1px solid var(--line);
   color: #ffffff;
 }
 .inicio-cabeza .eyebrow {
@@ -1449,8 +1499,14 @@ main:focus {
   .sitio {
     font-size: 14px;
   }
-  .btn-txt {
+  .btn-txt,
+  #btnAyuda {
     display: none;
+  }
+  .top-acciones .btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
   }
   .termino {
     grid-template-columns: minmax(0, 1fr);
