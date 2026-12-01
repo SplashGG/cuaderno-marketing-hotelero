@@ -1,6 +1,24 @@
 /* Tema de marca Hotel Posada del Desierto (el mismo de capacitacion-frontdesko, css/estilos.css).
    Solo tema claro, como en ese sitio. Color principal: naranja del logotipo (#EF9A11).
    Layout: cabecera fija; índice de secciones a la izquierda, columna de lectura al centro y video opcional a la derecha. */
+
+/* Atkinson Hyperlegible (Braille Institute, licencia SIL OFL), guardada en el repo: funciona sin internet.
+   Solo el subconjunto latino, que cubre el español. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-mono.woff2") format("woff2");
+}
+
 :root {
   /* Paleta de marca */
   --naranja: #ef9a11;          /* logotipo, bordes y marcas */
@@ -40,10 +58,10 @@
   --bad-soft: var(--terracota-claro);
   --shadow: 0 1px 2px rgba(43, 39, 36, 0.06), 0 6px 20px rgba(43, 39, 36, 0.06);
 
-  --f-display: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  --f-body: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-display: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --f-serif: Georgia, "Times New Roman", serif;
-  --f-mono: Consolas, ui-monospace, "Cascadia Mono", monospace;
+  --f-mono: "Atkinson Hyperlegible Mono", Consolas, ui-monospace, monospace;
 
   --top-h: 68px;
   --nav-w: 240px;
