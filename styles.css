@@ -542,14 +542,14 @@ main:focus {
 .nav-pie > span {
   padding: 0 10px;
 }
-/* Botón de volver discreto: fondo arena sin borde ni sombra y texto suave,
+/* Botón de volver discreto: fondo arena oscura sin borde ni sombra y texto suave,
    para que se distinga de las secciones (tarjetas blancas) sin llamar la atención. */
 .btn-volver {
   width: 100%;
   min-height: 36px;
   font-size: 0.88rem;
   font-weight: 600;
-  background: var(--paper);
+  background: var(--line);
   border-color: transparent;
   color: var(--muted);
 }
