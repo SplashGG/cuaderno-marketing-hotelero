@@ -65,11 +65,34 @@
 
   --portada: #2b2724;          /* fondo de la portada: oscuro en los dos temas */
 
-  --top-h: 68px;
+  /* La cabecera se compacta al bajar: 68px arriba del todo, 44px tras 120px de scroll */
+  --top-h: calc(68px - 24px * var(--compacto));
   --nav-w: 240px;
   --dock-w: 440px;
   --radius: 12px;
   color-scheme: light;
+}
+
+/* Cabecera compacta al desplazarse (como en capacitacion-frontdesko), solo con CSS:
+   --compacto pasa de 0 a 1 en los primeros 120px de scroll y todos los tamaños de la cabecera
+   (y la posición del índice y del video, que dependen de --top-h) lo siguen.
+   Navegadores sin animation-timeline: la cabecera se queda en su tamaño normal. */
+@property --compacto {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@supports (animation-timeline: scroll()) {
+  html {
+    animation: compactar linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+@keyframes compactar {
+  to {
+    --compacto: 1;
+  }
 }
 
 /* Tema oscuro: la misma paleta de marca en tonos cálidos sobre carbón.
@@ -332,27 +355,27 @@ kbd {
   flex: none;
 }
 .identidad img {
-  width: 40px;
-  height: 40px;
+  width: calc(40px - 14px * var(--compacto));
+  height: calc(40px - 14px * var(--compacto));
   flex: none;
 }
 .nombre-hotel {
   font-family: var(--f-serif);
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  font-size: 15px;
+  font-size: calc(15px - 4px * var(--compacto));
   color: var(--carbon);
   white-space: nowrap;
 }
 .separador {
   width: 1px;
-  height: 28px;
+  height: calc(28px - 12px * var(--compacto));
   background: var(--line);
   flex: none;
 }
 .sitio {
   font-weight: 650;
-  font-size: 15px;
+  font-size: calc(15px - 3px * var(--compacto));
   color: var(--naranja-texto);
   white-space: nowrap;
 }
@@ -376,6 +399,12 @@ kbd {
   display: flex;
   gap: 8px;
   margin-left: auto;
+}
+.top-acciones .btn {
+  min-height: calc(40px - 8px * var(--compacto));
+}
+.top-acciones .btn-icono {
+  width: calc(40px - 8px * var(--compacto));
 }
 .btn-icono {
   width: 40px;
@@ -1493,18 +1522,18 @@ main:focus {
     line-height: 1.25;
   }
   .nombre-hotel {
-    font-size: 12px;
+    font-size: calc(12px - 2px * var(--compacto));
     letter-spacing: 0.12em;
   }
   .sitio {
-    font-size: 14px;
+    font-size: calc(14px - 2px * var(--compacto));
   }
   .btn-txt,
   #btnAyuda {
     display: none;
   }
   .top-acciones .btn {
-    width: 40px;
+    width: calc(40px - 8px * var(--compacto));
     padding: 0;
     justify-content: center;
   }
