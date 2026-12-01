@@ -532,11 +532,27 @@ main:focus {
 }
 .nav-pie {
   margin-top: 20px;
-  padding: 0 10px;
   font-size: 0.82rem;
   color: var(--muted);
   display: grid;
-  gap: 6px;
+  gap: 12px;
+}
+.nav-pie > span {
+  padding: 0 10px;
+}
+.btn-volver {
+  width: 100%;
+  font-size: 0.92rem;
+}
+.btn-volver svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+.btn-volver:hover svg {
+  transform: translateX(-3px);
 }
 
 /* Video incrustado */

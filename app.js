@@ -290,7 +290,7 @@
         }).join("")}
       </ol>
       <div class="nav-pie">
-        <a href="#inicio">← Todos los videos</a>
+        <a class="btn btn-volver" href="#inicio"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>Todos los videos</a>
         <span>Atajos: <kbd>?</kbd></span>
       </div>`;
   }
