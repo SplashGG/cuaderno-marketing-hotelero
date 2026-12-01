@@ -752,11 +752,38 @@ main:focus {
   border-top: 1px solid var(--line);
 }
 .ideas li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+/* Toda la fila abre el video en ese momento */
+.idea {
   display: grid;
   grid-template-columns: 2.2rem minmax(0, 1fr);
   gap: 12px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 12px;
+  margin-inline: -12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.idea:hover,
+.idea:focus-visible {
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 0 var(--accent-fill);
+}
+.idea:hover h3,
+.idea:focus-visible h3 {
+  color: var(--accent);
+}
+.idea:hover .ts,
+.idea:focus-visible .ts {
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+.idea:focus-visible {
+  outline-offset: 0;
 }
 .ideas .n {
   font-family: var(--f-mono);

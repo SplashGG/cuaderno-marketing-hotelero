@@ -393,8 +393,13 @@
         <ol class="ideas">
           ${v.ideasClave
             .map(
-              (idea, i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span>
-              <div class="lectura"><h3>${esc(idea.titulo)} ${ts(v, idea.t)}</h3><p>${esc(idea.texto)}</p></div></li>`
+              (idea, i) => `<li><a class="idea" href="${ytUrl(v.youtubeId, seg(idea.t))}" target="_blank" rel="noopener" data-t="${seg(
+                idea.t
+              )}" title="Ver este momento del video">
+                <span class="n">${String(i + 1).padStart(2, "0")}</span>
+                <div class="lectura"><h3>${esc(idea.titulo)} <span class="ts">${ICONO_PLAY}${esc(idea.t)}</span></h3><p>${esc(
+                  idea.texto
+                )}</p></div></a></li>`
             )
             .join("")}
         </ol>
@@ -896,7 +901,7 @@
   }
 
   document.addEventListener("click", (e) => {
-    const tsEl = e.target.closest("a.ts");
+    const tsEl = e.target.closest("a[data-t]");
     if (tsEl && PUEDE_INCRUSTAR && estado.video) {
       e.preventDefault();
       reproductor.abrir(estado.video, Number(tsEl.dataset.t), true);
