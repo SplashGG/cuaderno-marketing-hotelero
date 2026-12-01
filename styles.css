@@ -532,6 +532,8 @@ main:focus {
 }
 .nav-pie {
   margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   font-size: 0.82rem;
   color: var(--muted);
   display: grid;
@@ -540,15 +542,25 @@ main:focus {
 .nav-pie > span {
   padding: 0 10px;
 }
+/* Botón de volver en carbón, como «Ir al anterior» de capacitacion-frontdesko,
+   para que no se confunda con las secciones (blancas). En tema oscuro se invierte a claro. */
 .btn-volver {
   width: 100%;
   font-size: 0.92rem;
+  background: var(--carbon);
+  border-color: var(--carbon);
+  color: var(--paper);
+}
+.btn-volver:hover,
+.btn-volver:focus-visible {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
 }
 .btn-volver svg {
   width: 18px;
   height: 18px;
   flex: none;
-  color: var(--accent);
   transition: transform 0.15s;
 }
 .btn-volver:hover svg {
