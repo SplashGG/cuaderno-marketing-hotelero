@@ -885,6 +885,10 @@ main:focus {
   background: var(--good-soft);
   color: var(--good);
 }
+.flujo-punta.neutro {
+  background: var(--line);
+  color: var(--ink);
+}
 .flecha {
   display: flex;
   align-items: center;

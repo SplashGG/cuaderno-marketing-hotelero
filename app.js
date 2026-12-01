@@ -366,7 +366,7 @@
 
   // ---------- Vista: resumen ----------
   function vistaResumen(v) {
-    const tesis = esc(v.tesis).replace("60–70%", "<mark>60–70%</mark>");
+    const tesis = v.resaltar ? esc(v.tesis).replace(esc(v.resaltar), `<mark>${esc(v.resaltar)}</mark>`) : esc(v.tesis);
     return `<div class="contenido">
       ${cabeza("resumen")}
       <div class="ficha">
@@ -440,16 +440,13 @@
       </div>
       <div class="flujo-scroll">
         <div class="flujo">
-          ${m.inicio ? `<span class="flujo-punta a">${esc(m.inicio)}</span><span class="flecha">${ICONO_FLECHA}</span>` : ""}
+          ${m.inicio ? `<span class="flujo-punta ${m.inicioTono || "a"}">${esc(m.inicio)}</span><span class="flecha">${ICONO_FLECHA}</span>` : ""}
           ${bloques}
-          ${m.fin ? `<span class="flecha">${ICONO_FLECHA}</span><span class="flujo-punta b">${esc(m.fin)}</span>` : ""}
+          ${m.fin ? `<span class="flecha">${ICONO_FLECHA}</span><span class="flujo-punta ${m.finTono || "b"}">${esc(m.fin)}</span>` : ""}
         </div>
       </div>
-      ${
-        m.id === "funnels"
-          ? `<p class="bucle">${ICONO_BUCLE} Con la repetición, el huésped vuelve a empezar en el funnel 1.</p>`
-          : ""
-      }
+      ${m.bucle ? `<p class="bucle">${ICONO_BUCLE} ${esc(m.bucle)}</p>` : ""}
+      ${m.nota ? `<p class="bucle">${esc(m.nota)}</p>` : ""}
       <div class="detalle" aria-live="polite">
         <span class="eyebrow">${esc(etapa.nombre)}</span>
         <h3>${esc(etapa.subtitulo)} ${ts(v, etapa.t)}</h3>

@@ -13,6 +13,7 @@ window.CUADERNO.videos.push({
   // ---------- Resumen ----------
   tesis:
     "Para dejar de depender de Booking y las demás OTAs, el hotel necesita un plan que trabaje toda la relación con el huésped (antes, durante y después de la estadía) hasta que el 60–70% de sus reservas sean directas.",
+  resaltar: "60–70%",
   ideasClave: [
     {
       titulo: "Una meta medible",
@@ -51,6 +52,7 @@ window.CUADERNO.videos.push({
       id: "funnels",
       titulo: "La metodología de los 3 funnels",
       intro: "Toda la relación con el huésped se divide en tres embudos de venta. El objetivo es aplicarlos los tres y medir absolutamente todo lo que pasa en cada uno.",
+      bucle: "Con la repetición, el huésped vuelve a empezar en el funnel 1.",
       t: "03:09",
       etapas: [
         {
