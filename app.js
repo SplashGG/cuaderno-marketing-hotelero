@@ -107,6 +107,7 @@
     seccion: null,
     mapaSel: {},
     glosario: { q: "", cat: "Todas", orden: "video" },
+    inicio: { q: "", estado: "todos" },
     tarjetas: {},
     quiz: {},
     confirmarReinicio: null,
@@ -255,6 +256,7 @@
       document.title = "Posada - Cuaderno Hotelero";
     } else {
       store.set(v.id + ":ultima", r.seccion);
+      store.set("ultimoVideo", v.id);
       $nav.hidden = false;
       $shell.classList.add("con-nav");
       renderNav();
@@ -316,41 +318,112 @@
   }
 
   // ---------- Vista: inicio ----------
-  function vistaInicio() {
-    const tarjetas = C.videos
-      .map((v) => {
-        const sabidas = prog.sabidas(v).size;
-        const q = prog.quiz(v);
-        const plan = Object.values(prog.plan(v)).filter(Boolean).length;
-        const ultima = store.get(v.id + ":ultima", "resumen");
-        const empezado = sabidas || q || plan || ultima !== "resumen";
-        return `<article class="video-card">
-          <div class="video-num" aria-hidden="true">${String(v.numero).padStart(2, "0")}</div>
-          <div class="video-card-cuerpo">
-            <span class="eyebrow">${esc(v.tema)} · ${esc(v.autor)}</span>
-            <h2><a href="#${v.id}-resumen">${esc(v.titulo)}</a></h2>
-            <p class="muted lectura">${esc(v.tesis)}</p>
-            <div class="video-stats">
-              <span>Tarjetas <b>${sabidas}/${v.tarjetas.length}</b></span>
-              <span>Mejor quiz <b>${q ? `${q.mejor}/${v.quiz.length}` : "—"}</b></span>
-              <span>Plan de acción <b>${plan}/${prog.totalPlan(v)}</b></span>
-            </div>
-            <div class="acciones">
-              <a class="btn btn-primario" href="#${v.id}-${empezado ? ultima : "resumen"}">${empezado ? "Continuar" : "Empezar a estudiar"}</a>
-              <a class="btn" href="${ytUrl(v.youtubeId)}" target="_blank" rel="noopener">Ver en YouTube</a>
-            </div>
-          </div>
-        </article>`;
-      })
-      .join("");
+  const ESTADOS = [
+    { id: "todos", nombre: "Todos" },
+    { id: "sin-empezar", nombre: "Sin empezar" },
+    { id: "en-curso", nombre: "En curso" },
+    { id: "completado", nombre: "Completados" },
+  ];
 
-    return `<div class="contenido">
+  // Progreso total de un video: promedio de apuntes repasados, tarjetas dominadas, mejor quiz y plan hecho.
+  function progresoVideo(v) {
+    const partes = [
+      [Object.values(prog.apuntes(v)).filter(Boolean).length, v.capitulos.length],
+      [prog.sabidas(v).size, v.tarjetas.length],
+      [(prog.quiz(v) || { mejor: 0 }).mejor, v.quiz.length],
+      [Object.values(prog.plan(v)).filter(Boolean).length, prog.totalPlan(v)],
+    ];
+    const pct = Math.round((partes.reduce((s, [a, b]) => s + a / b, 0) / partes.length) * 100);
+    const abierto = store.get(v.id + ":ultima", null) != null;
+    const est = pct >= 100 ? "completado" : pct > 0 || abierto ? "en-curso" : "sin-empezar";
+    return { pct, estado: est, ultima: store.get(v.id + ":ultima", "resumen") };
+  }
+
+  function tarjetaVideo(v) {
+    const p = progresoVideo(v);
+    const q = prog.quiz(v);
+    const nombreEstado = { "sin-empezar": "Sin empezar", "en-curso": "En curso", completado: "Completado" }[p.estado];
+    return `<article class="vcard">
+      <div class="vcard-miniatura">
+        <img src="https://i.ytimg.com/vi/${encodeURIComponent(v.youtubeId)}/hqdefault.jpg" alt="" width="480" height="270" loading="lazy" onerror="this.remove()">
+        <span class="vcard-num">${String(v.numero).padStart(2, "0")}</span>
+        <span class="vcard-estado ${p.estado}">${nombreEstado}</span>
+      </div>
+      <div class="vcard-cuerpo">
+        <span class="eyebrow">${esc(v.tema)}</span>
+        <h3><a class="vcard-enlace" href="#${v.id}-${p.estado === "sin-empezar" ? "resumen" : p.ultima}">${esc(v.titulo)}</a></h3>
+        <div class="vcard-prog">
+          <div class="barra" role="progressbar" aria-label="Progreso del video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
+          <span>${p.pct}%</span>
+        </div>
+        <div class="vcard-pie">
+          <span>Tarjetas ${prog.sabidas(v).size}/${v.tarjetas.length} · Quiz ${q ? `${q.mejor}/${v.quiz.length}` : "—"} · Plan ${
+      Object.values(prog.plan(v)).filter(Boolean).length
+    }/${prog.totalPlan(v)}</span>
+          <a class="vcard-yt" href="${ytUrl(v.youtubeId)}" target="_blank" rel="noopener" title="Ver en YouTube">YouTube ↗</a>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function listaVideos() {
+    const f = estado.inicio;
+    const q = normalizar(f.q.trim());
+    const items = C.videos.filter(
+      (v) =>
+        (f.estado === "todos" || progresoVideo(v).estado === f.estado) &&
+        (!q || normalizar(`${v.numero} ${v.titulo} ${v.tema} ${v.tesis}`).includes(q))
+    );
+    if (!items.length) return `<p class="vacio">No hay videos que coincidan con la búsqueda o el filtro.</p>`;
+    return items.map(tarjetaVideo).join("");
+  }
+
+  function vistaInicio() {
+    const f = estado.inicio;
+    const cuenta = { todos: C.videos.length, "sin-empezar": 0, "en-curso": 0, completado: 0 };
+    C.videos.forEach((v) => cuenta[progresoVideo(v).estado]++);
+
+    // Banner para retomar el último video abierto, si no está terminado.
+    const ultimo = C.videos.find((v) => v.id === store.get("ultimoVideo", null));
+    let continuar = "";
+    if (ultimo) {
+      const p = progresoVideo(ultimo);
+      const sec = SECCIONES.find((s) => s.id === p.ultima) || SECCIONES[0];
+      if (p.estado !== "completado") {
+        continuar = `<a class="continuar" href="#${ultimo.id}-${sec.id}">
+          <span class="continuar-icono" aria-hidden="true">${ICONO_PLAY}</span>
+          <span class="continuar-txt">
+            <span class="eyebrow">Continúa donde quedaste</span>
+            <strong>Video ${ultimo.numero} · ${esc(ultimo.titulo)}</strong>
+            <span>${esc(sec.nombre)} · ${p.pct}% completado</span>
+          </span>
+          <span class="continuar-flecha" aria-hidden="true">→</span>
+        </a>`;
+      }
+    }
+
+    return `<div class="contenido contenido-ancho">
       <header class="inicio-cabeza">
         <span class="eyebrow">Marketing hotelero · Posada del Desierto</span>
         <h1>Estudia los videos, recuerda lo importante y aplícalo al hotel</h1>
         <p>Cada video tiene su resumen, sus diagramas, apuntes con marcas de tiempo, glosario, tarjetas de repaso, un quiz y un plan de acción.</p>
       </header>
-      <section class="lista-videos" aria-label="Videos">${tarjetas}</section>
+      ${continuar}
+      <section class="biblioteca" aria-labelledby="videosT">
+        <div class="biblioteca-cabeza">
+          <h2 id="videosT">Videos <span class="cuenta-videos">${C.videos.length}</span></h2>
+          <div class="segmentado" role="group" aria-label="Filtrar por estado">
+            ${ESTADOS.map(
+              (e) =>
+                `<button type="button" data-act="v-estado" data-estado="${e.id}" aria-pressed="${f.estado === e.id}">${e.nombre} (${cuenta[e.id]})</button>`
+            ).join("")}
+          </div>
+        </div>
+        <input class="buscador" id="videosBuscar" type="search" placeholder="Buscar por título, tema o número…" value="${esc(
+          f.q
+        )}" aria-label="Buscar videos" autocomplete="off">
+        <div class="rejilla-videos" id="listaVideos">${listaVideos()}</div>
+      </section>
       <section class="metodo" aria-labelledby="metodoTitulo">
         <h2 id="metodoTitulo">Cómo estudiar cada video</h2>
         <ol>
@@ -792,6 +865,11 @@
       el.textContent = min ? "Mostrar" : "Minimizar";
     },
     "cerrar-ayuda": () => ayuda(false),
+    "v-estado": (el) => {
+      estado.inicio.estado = el.dataset.estado;
+      $view.innerHTML = vistaInicio();
+      $view.querySelector(`[data-act="v-estado"][data-estado="${el.dataset.estado}"]`).focus({ preventScroll: true });
+    },
     cancelar: () => {
       estado.confirmarReinicio = null;
       refrescar();
@@ -933,6 +1011,9 @@
     if (e.target.id === "glosarioBuscar") {
       estado.glosario.q = e.target.value;
       document.getElementById("glosarioLista").innerHTML = listaGlosario(estado.video);
+    } else if (e.target.id === "videosBuscar") {
+      estado.inicio.q = e.target.value;
+      document.getElementById("listaVideos").innerHTML = listaVideos();
     }
   });
 

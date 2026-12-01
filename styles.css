@@ -648,55 +648,219 @@ main:focus {
   color: #e3ddd6;
   max-width: 58ch;
 }
-.lista-videos {
+/* La portada usa más ancho: no tiene barra lateral y la rejilla de videos lo aprovecha */
+.contenido-ancho {
+  max-width: 1120px;
+}
+
+/* Retomar el último video */
+.continuar {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.continuar:hover,
+.continuar:focus-visible {
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+.continuar-icono {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+}
+.continuar-icono svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  margin-left: 2px;
+}
+.continuar-txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.continuar-txt strong {
+  font-size: 1.05rem;
+  color: var(--heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.continuar-txt > span:last-child {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.continuar-flecha {
+  font-size: 1.4rem;
+  color: var(--accent);
+  transition: transform 0.15s;
+}
+.continuar:hover .continuar-flecha {
+  transform: translateX(3px);
+}
+
+/* Biblioteca de videos */
+.biblioteca {
+  display: grid;
+  gap: 14px;
+}
+.biblioteca-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.biblioteca-cabeza .segmentado {
+  flex-wrap: wrap;
+}
+.cuenta-videos {
+  font-size: 0.85rem;
+  font-weight: 700;
+  vertical-align: middle;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+}
+.rejilla-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
-.video-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px;
-  padding: 24px;
+
+/* Tarjeta de video: toda la tarjeta es clicable (el enlace del título se estira sobre ella) */
+.vcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
-.video-num {
-  font-family: var(--f-display);
-  font-size: 2.6rem;
+.vcard:hover,
+.vcard:focus-within {
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+.vcard-miniatura {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  background: radial-gradient(400px 160px at 85% -20%, rgba(239, 154, 17, 0.35), transparent 60%), var(--portada);
+}
+.vcard-miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vcard-num {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  font-family: var(--f-mono);
   font-weight: 700;
-  line-height: 1;
+  font-size: 0.95rem;
+}
+.vcard-estado {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.vcard-estado.en-curso {
+  background: var(--accent-soft);
   color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
-.video-card-cuerpo {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+.vcard-estado.completado {
+  background: var(--good-soft);
+  color: var(--good);
 }
-.video-card h2 a {
-  color: var(--ink);
+.vcard-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 14px;
+}
+.vcard h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.vcard-enlace {
+  color: inherit;
   text-decoration: none;
 }
-.video-card h2 a:hover {
-  color: var(--accent);
+.vcard-enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
-.video-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  font-size: 0.88rem;
+.vcard-enlace:focus-visible {
+  outline: none;
+}
+.vcard-prog {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--muted);
-}
-.video-stats b {
-  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.video-card .acciones {
+.vcard-pie {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.vcard-yt {
+  position: relative;
+  z-index: 1;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: 6px;
+}
+.vcard-yt:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .metodo {
   display: grid;
@@ -1627,13 +1791,12 @@ main:focus {
   .etapa {
     min-width: 0;
   }
-  .video-card {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px;
-    gap: 10px;
+  .continuar {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px 16px;
   }
-  .video-num {
-    font-size: 2rem;
+  .continuar-flecha {
+    display: none;
   }
   .t-acciones .btn {
     min-width: 0;
